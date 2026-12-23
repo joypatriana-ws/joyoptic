@@ -86,6 +86,8 @@ export function Contact() {
                 <h3 className={infoH3}>Telefon</h3>
                 <p className={infoP}>
                   <a href={site.phoneHref}>{site.phone}</a>
+                  <br />
+                  <a href={site.phone2Href}>{site.phone2}</a>
                 </p>
               </div>
             </div>

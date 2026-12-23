@@ -9,6 +9,9 @@ export const site = {
   phone: "0787 698 398",
   phoneTopbar: "078 769 8398",
   phoneHref: "tel:+40787698398",
+  // al doilea număr, cel de pe Facebook (confirmat de cabinet, 23.12.2026)
+  phone2: "0729 698 398",
+  phone2Href: "tel:+40729698398",
   address: "Str. Republicii nr. 19",
   city: "Câmpina",
   // din certificatul de înregistrare ONRC

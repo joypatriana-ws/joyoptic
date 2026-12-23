@@ -33,7 +33,7 @@ export function htmlLaText(html: string): string {
 }
 
 const contact = [
-  `Telefon: ${site.phone}`,
+  `Telefon: ${site.phone}, ${site.phone2}`,
   `Email: ${site.email}`,
   `Adresă: ${site.address}, ${site.city}, jud. Prahova`,
   `Program: ${program.map((p) => `${p.zile} ${p.ore}`).join("; ")}`,

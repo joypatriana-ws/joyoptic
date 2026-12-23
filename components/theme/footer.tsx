@@ -28,7 +28,7 @@ export function Footer() {
               <p>{site.address}</p>
               <p>Câmpina, Prahova</p>
               <p className="mt-4">
-                <strong>Telefon:</strong> <span>{site.phone}</span>
+                <strong>Telefon:</strong> <span>{site.phone}, {site.phone2}</span>
               </p>
               <p>
                 <strong>Email:</strong> <span>{site.email}</span>
