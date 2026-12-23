@@ -4,10 +4,11 @@ import { sectionId } from "@/lib/slugs.mjs";
 import { SectionTitle } from "./section-title";
 
 /** <section id={sectionId("gallery")} class="gallery section"> din Elements/home_gallery.ctp */
-export function Gallery() {
+export function Gallery({ h1 = false }: { h1?: boolean }) {
   return (
     <section id={sectionId("gallery")} className={sectionClasses()}>
       <SectionTitle
+        h1={h1}
         title="Galerie"
         text="Descoperiți imagini din cabinetul nostru și gama variată de produse disponibile."
       />

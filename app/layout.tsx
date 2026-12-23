@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins, Raleway, Roboto } from "next/font/google";
+import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -8,12 +9,12 @@ const roboto = Roboto({ variable: "--font-roboto", subsets: ["latin", "latin-ext
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
 const raleway = Raleway({ variable: "--font-raleway", subsets: ["latin", "latin-ext"], weight: ["400", "500"] });
 
-// Meta din setările Croogo (Meta.description, Meta.keywords, Meta.robots)
+// Titlul și descrierea implicite sunt ale primei pagini; restul paginilor le au în lib/seo.ts
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  // titlul din tab și din Google: „Servicii | Joy Optic"; prima pagină păstrează titlul vechi
-  title: { default: "Bine ați venit | Joy Optic", template: `%s | ${site.name}` },
-  description: "Optică Medicală și Oftalmologie",
+  // titlul din tab și din Google: „Despre noi | Joy Optic"
+  title: { default: HOME_TITLE, template: `%s | ${site.name}` },
+  description: HOME_DESCRIPTION,
   keywords: "joy optic",
   robots: "index, follow",
   // imaginea vine din app/opengraph-image.tsx

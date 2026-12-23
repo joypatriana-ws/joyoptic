@@ -27,7 +27,7 @@ const todayIso = () => {
 };
 
 /** <section id={sectionId("appointment")} class="appointment section"> din Elements/home_appointment.ctp */
-export function Appointment() {
+export function Appointment({ h1 = false }: { h1?: boolean }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [validatedForm, setValidatedForm] = useState(false);
   const [cand, setCand] = useState({ date: "", hour: "" });
@@ -119,6 +119,7 @@ export function Appointment() {
   return (
     <section id={sectionId("appointment")} className={sectionClasses()}>
       <SectionTitle
+        h1={h1}
         title="Programează-te la Joy Optic"
         text="Completează formularul de mai jos și un reprezentant Joy Optic te va contacta pentru confirmare."
       />

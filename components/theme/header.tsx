@@ -80,7 +80,7 @@ export function Header({ showOffers }: { showOffers: boolean }) {
       <div className="flex min-h-[60px] items-center py-2.5">
         <div className="container-bs relative flex items-center justify-between">
           <Link href="/" className="me-auto flex items-center leading-none max-xl:order-1">
-            <h1 className="m-0 text-[30px] font-bold text-heading">{site.name}</h1>
+            <span className="block font-heading text-[30px] leading-[1.2] font-bold text-heading">{site.name}</span>
           </Link>
 
           <nav

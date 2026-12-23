@@ -19,7 +19,7 @@ const infoH3 = "mb-[5px] p-0 text-[18px] font-bold";
 const infoP = "mb-0 p-0 text-[14px]";
 
 /** <section id={sectionId("contact")} class="contact section"> din Nodes/promoted.ctp și Contacts/view.ctp */
-export function Contact() {
+export function Contact({ h1 = false }: { h1?: boolean }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [validatedForm, setValidatedForm] = useState(false);
   const [subject, setSubject] = useState("");
@@ -61,6 +61,7 @@ export function Contact() {
   return (
     <section id={sectionId("contact")} className={sectionClasses()}>
       <SectionTitle
+        h1={h1}
         title="Contact Joy Optic"
         text="Ai nevoie de informații suplimentare? Contactează-ne folosind formularul de mai jos sau prin telefon."
       />

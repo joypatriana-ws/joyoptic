@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NodeBody } from "@/components/theme/node-body";
 import { getPost } from "@/lib/content";
+import { seoFor } from "@/lib/seo";
 import { sectionClasses } from "@/lib/theme-classes.mjs";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -10,7 +11,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug);
-  return post ? { title: post.title, alternates: { canonical: `/blog/${post.slug}` } } : {};
+  return post ? { ...seoFor(`/blog/${post.slug}`, post), alternates: { canonical: `/blog/${post.slug}` } } : {};
 }
 
 // .blog-details .content … din main.css
@@ -47,7 +48,7 @@ export default async function BlogPost({ params }: Props) {
         <div className="lg:w-2/3">
           <section id="blog-details" className={`${sectionClasses()} pb-[30px]!`}>
             <article className="bg-surface p-[30px] shadow-[0_4px_16px_rgba(0,0,0,0.1)]">
-              <h2 className="my-[30px] p-0 text-[28px] font-bold text-heading">{post.title}</h2>
+              <h1 className="my-[30px] p-0 text-[28px] font-bold text-heading">{post.title}</h1>
 
               <div className="mt-5 text-default/60">
                 <ul className="m-0 flex list-none flex-wrap items-center p-0 [&_li+li]:pl-5">

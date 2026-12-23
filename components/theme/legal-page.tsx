@@ -6,7 +6,7 @@ import { SectionTitle } from "./section-title";
 export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
     <section className={sectionClasses()}>
-      <SectionTitle title={title} text={intro} />
+      <SectionTitle h1 title={title} text={intro} />
       <div
         className={[
           "container-bs max-w-[860px]!",

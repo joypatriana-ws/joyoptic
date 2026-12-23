@@ -1,5 +1,6 @@
 // Date fixe ale site-ului, preluate din tema JoyOptic și din meniurile Croogo (tabela links).
 
+import { BLOG_SLUG } from "./public-pages";
 import { pagePath, sectionId } from "./slugs.mjs";
 
 export const site = {
@@ -60,6 +61,8 @@ export const footerMenu = [
   { title: "Acasă", href: "/" },
   { title: "Despre Noi", href: pagePath("about-us") },
   { title: "Servicii", href: pagePath("services") },
+  { title: "Galerie", href: pagePath("gallery") },
+  { title: "Consultul oftalmologic regulat", href: `/blog/${BLOG_SLUG}` },
   { title: "Contact", href: "/contact" },
 ];
 
@@ -68,6 +71,7 @@ export const servicesMenu = [
   { title: "Examen Permis Auto", href: pagePath("examen-oftalmologic-pentru-permis-auto") },
   { title: "Consultații oftalmologice", href: pagePath("consultatii-oftalmologice") },
   { title: "Prescriere ochelari", href: pagePath("prescriere-ochelari") },
+  { title: "Lentile de contact", href: pagePath("lentile-de-contact") },
 ];
 
 /**
@@ -101,10 +105,10 @@ export const contactSubjects = [
 ];
 
 export const gallery = [
-  { src: "/img/gallery/gallery-2.jpg", alt: "Imagine 2" },
-  { src: "/img/gallery/gallery-4.jpg", alt: "Imagine 4" },
-  { src: "/img/gallery/gallery-5.jpg", alt: "Imagine 5" },
-  { src: "/img/gallery/gallery-6.jpg", alt: "Imagine 6" },
+  { src: "/img/gallery/gallery-2.jpg", alt: "Aparatură pentru examen oftalmologic în cabinetul Joy Optic" },
+  { src: "/img/gallery/gallery-4.jpg", alt: "Două colege din echipa Joy Optic, la birou" },
+  { src: "/img/gallery/gallery-5.jpg", alt: "Rame de ochelari expuse în magazinul Joy Optic din Câmpina" },
+  { src: "/img/gallery/gallery-6.jpg", alt: "Rame de ochelari de vedere Pulsar" },
 ];
 
 /** Telefon românesc, ca în validarea formularelor vechi. */
