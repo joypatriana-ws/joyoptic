@@ -79,7 +79,7 @@ export const CONSULTATIE = "Consult oftalmologic";
  */
 export const doctors = [
   { name: "Dr. ANGHELACHE Daniela", specialization: "Oftalmologie" },
-  { name: "Dr. BARBUCEANU Sorin", specialization: "Optometrie" },
+  { name: "Dr. BARBUCEANU Sorin", specialization: "Oftalmologie" },
   { name: "Dr. Popteanu Ioana Claudia", specialization: "Oftalmopediatrie" },
   { name: "Dr. Mahdi Labib", specialization: "Medic primar" },
 ];
