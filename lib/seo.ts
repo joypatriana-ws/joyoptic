@@ -2,6 +2,8 @@
 import { program, site } from "./site";
 
 export const HOME_TITLE = "Oftalmologie și optică medicală în Câmpina | Joy Optic";
+/** H1-ul primei pagini: „oftalmolog campina” e căutarea locală cu cel mai mare volum (Mangools, 23.12.2026). */
+export const HOME_H1 = "Oftalmolog și optică medicală în Câmpina";
 export const HOME_DESCRIPTION =
   "Consultații oftalmologice, ochelari de vedere și lentile de contact la Joy Optic, Str. Republicii nr. 19, Câmpina. Programare online, luni–vineri, 09:00–17:00.";
 

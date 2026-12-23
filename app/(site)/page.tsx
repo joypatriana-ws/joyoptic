@@ -5,7 +5,8 @@ import { Gallery } from "@/components/theme/gallery";
 import { NodeBody } from "@/components/theme/node-body";
 import { SpecialOffers } from "@/components/theme/special-offers";
 import { getOffers, isBlockActive, listPromotedPages } from "@/lib/content";
-import { businessJsonLd } from "@/lib/seo";
+import { heroWithTitle } from "@/lib/h1";
+import { businessJsonLd, HOME_H1 } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -21,7 +22,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: businessJsonLd() }} />
-      {hero && <NodeBody h1 html={hero.bodyHtml} />}
+      {hero && <NodeBody html={heroWithTitle(hero.bodyHtml, HOME_H1)} />}
       {pages
         .filter((p) => p.legacySlug !== "hero")
         .map((p) =>
