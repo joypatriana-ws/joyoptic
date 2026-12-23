@@ -233,8 +233,8 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
                   </span>
                   <div className="mt-1 space-y-0.5">
                     {inchisa && (
-                      <div className="truncate rounded bg-gray-300 px-1 py-0.5 text-[10px] font-medium leading-tight text-gray-800" title={inchisa.motiv || "Închis"}>
-                        Închis
+                      <div className="truncate rounded bg-gray-300 px-1 py-0.5 text-[10px] font-medium leading-tight text-gray-800" title={inchisa.titlu ? `Închis · ${inchisa.titlu}` : "Închis"}>
+                        {inchisa.titlu || "Închis"}
                       </div>
                     )}
                     {ale.slice(0, 3).map((p) => {
@@ -299,7 +299,7 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
               className="mt-3 flex w-full items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-200"
             >
               <CalendarOff size={15} className="shrink-0 text-gray-500" />
-              <span className="min-w-0 flex-1 truncate">Închis{ziInchisa.motiv && ` · ${ziInchisa.motiv}`}</span>
+              <span className="min-w-0 flex-1 truncate">Închis{ziInchisa.titlu && ` · ${ziInchisa.titlu}`}</span>
               <span className="shrink-0 text-xs font-medium text-[#1e7e34]">Modifică</span>
             </button>
           )}

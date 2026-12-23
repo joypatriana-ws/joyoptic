@@ -9,7 +9,7 @@ export async function perioadeInchise({ toate = false } = {}): Promise<PerioadaI
   const docs = await ClosedPeriod.find(toate ? {} : { to: { $gte: bucharestParts(new Date()).data } })
     .sort({ from: 1 })
     .lean();
-  return docs.map((d) => ({ id: String(d._id), de: d.from, pana: d.to, motiv: d.reason }));
+  return docs.map((d) => ({ id: String(d._id), de: d.from, pana: d.to, titlu: d.title ?? "", mesaj: d.message ?? "" }));
 }
 
 /** E cabinetul închis în ziua asta? (verificarea de pe server, la orice programare) */

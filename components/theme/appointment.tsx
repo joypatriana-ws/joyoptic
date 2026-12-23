@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { rowClasses, sectionClasses } from "@/lib/theme-classes.mjs";
-import { perioadaText, perioadaZilei } from "@/lib/closed-period";
+import { inchisDe, perioadaZilei } from "@/lib/closed-period";
 import { doctors, hoursFor, phonePattern } from "@/lib/site";
 import { sectionId } from "@/lib/slugs.mjs";
 import { Select } from "@/components/custom-select";
@@ -34,12 +34,12 @@ export function Appointment() {
   const [doctor, setDoctor] = useState("");
 
   // zilele închise din admin (sărbători, concediu); serverul le verifică oricum la trimitere
-  const [inchise, setInchise] = useState<{ de: string; pana: string }[]>([]);
+  const [inchise, setInchise] = useState<{ de: string; pana: string; titlu: string; mesaj: string }[]>([]);
   const citesteInchise = useCallback(
     () =>
       fetch("/api/programare/inchis")
         .then((r) => r.json())
-        .then((d: { perioade?: { de: string; pana: string }[] }) => setInchise(d.perioade ?? []))
+        .then((d: { perioade?: { de: string; pana: string; titlu: string; mesaj: string }[] }) => setInchise(d.perioade ?? []))
         .catch(() => {}),
     [],
   );
@@ -47,9 +47,9 @@ export function Appointment() {
     void citesteInchise();
   }, [citesteInchise]);
   const closedNote = useCallback(
-    (luna: string) => {
-      const ale = inchise.filter((p) => p.de.slice(0, 7) <= luna && luna <= p.pana.slice(0, 7));
-      return ale.length ? `Închis: ${ale.map(perioadaText).join(", ")}.` : "";
+    (data: string) => {
+      const p = perioadaZilei(inchise, data);
+      return p ? { text: inchisDe(p.titlu), mesaj: p.mesaj } : null;
     },
     [inchise],
   );

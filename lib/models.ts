@@ -97,7 +97,10 @@ const closedPeriodSchema = new Schema(
   {
     from: { type: String, required: true },
     to: { type: String, required: true, index: true },
-    reason: { type: String, default: "" },
+    // „Crăciun" → pe site „Cabinetul este închis de Crăciun."
+    title: { type: String, default: "" },
+    // urarea de sub el, pe site
+    message: { type: String, default: "" },
   },
   { timestamps: true },
 );
@@ -112,8 +115,8 @@ export const Booking =
   (mongoose.models.Booking as Model<InferSchemaType<typeof bookingSchema>>) ??
   mongoose.model("Booking", bookingSchema);
 export const ClosedPeriod =
-  (mongoose.models.ClosedPeriod as Model<InferSchemaType<typeof closedPeriodSchema>>) ??
-  mongoose.model("ClosedPeriod", closedPeriodSchema);
+  (mongoose.models.Closure as Model<InferSchemaType<typeof closedPeriodSchema>>) ??
+  mongoose.model("Closure", closedPeriodSchema, "closedperiods");
 export const Message =
   (mongoose.models.Message as Model<InferSchemaType<typeof messageSchema>>) ??
   mongoose.model("Message", messageSchema);

@@ -62,8 +62,8 @@ export function DateTimePicker({
   slotsFor: (date: string) => string[];
   /** intervalele ocupate dintr-o zi (din server) */
   takenFor: (date: string) => Promise<string[]>;
-  /** zilele închise ale lunii afișate (sărbători, concediu), scrise sub calendar */
-  closedNote?: (luna: string) => string;
+  /** textul arătat cât timp ziua de azi e într-o perioadă închisă (Crăciun, concediu); null = zi obișnuită */
+  closedNote?: (data: string) => { text: string; mesaj: string } | null;
   required?: boolean;
   buttonClassName: string;
   placeholder?: string;
@@ -118,6 +118,9 @@ export function DateTimePicker({
   start.setDate(1 - ((prima.getDay() + 6) % 7));
   const celule = Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
   const potInapoi = luna > new Date(azi.getFullYear(), azi.getMonth(), 1);
+
+  // doar cât ziua de azi e într-o perioadă închisă
+  const nota = closedNote?.(iso(azi));
 
   const text = value.date && value.hour ? `${ziLunga(value.date)}, ${value.hour}` : placeholder;
 
@@ -217,10 +220,10 @@ export function DateTimePicker({
                   );
                 })}
               </div>
-              <div className="mt-2 text-[12px] text-default/60">Duminica cabinetul este închis.</div>
-              {closedNote?.(iso(luna).slice(0, 7)) && (
-                <div className="mt-1 text-[13px] font-medium text-heading">{closedNote(iso(luna).slice(0, 7))}</div>
-              )}
+              <div className="mt-2 min-h-10 text-[12px] text-default/60" aria-live="polite">
+                {nota?.text ?? "Duminica cabinetul este închis."}
+                {nota?.mesaj && <div className="mt-0.5 text-[13px] font-bold text-heading">{nota.mesaj}</div>}
+              </div>
             </div>
 
             {/* 2. ora, 3. minutul — „segmented pills" */}

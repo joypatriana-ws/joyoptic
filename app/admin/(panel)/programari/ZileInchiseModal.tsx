@@ -3,8 +3,8 @@
 // „Zile închise": prima și ultima zi se aleg direct în calendar; zilele acelea nu se mai pot rezerva.
 
 import { useState } from "react";
-import { CalendarOff, ChevronLeft, ChevronRight, Phone, Trash2, X } from "lucide-react";
-import { perioadaText, perioadaZilei, type PerioadaInchisa } from "@/lib/closed-period";
+import { CalendarOff, ChevronLeft, ChevronRight, Pencil, Phone, Trash2, X } from "lucide-react";
+import { inchisDe, perioadaText, perioadaZilei, urarePropusa, type PerioadaInchisa } from "@/lib/closed-period";
 import type { Programare } from "./ProgramariClient";
 
 const ZILE = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"];
@@ -26,7 +26,10 @@ export default function ZileInchiseModal({
   const [luna, setLuna] = useState(() => new Date(azi.getFullYear(), azi.getMonth(), 1));
   const [de, setDe] = useState("");
   const [pana, setPana] = useState("");
-  const [motiv, setMotiv] = useState("");
+  const [titlu, setTitlu] = useState("");
+  const [mesaj, setMesaj] = useState("");
+  // perioada care se modifică; null = una nouă
+  const [editata, setEditata] = useState<string | null>(null);
   const [lucreaza, setLucreaza] = useState(false);
   const [eroare, setEroare] = useState<string | null>(null);
 
@@ -37,6 +40,7 @@ export default function ZileInchiseModal({
         .sort((a, b) => `${a.data} ${a.ora}`.localeCompare(`${b.data} ${b.ora}`))
     : [];
   const viitoare = perioade.filter((p) => p.pana >= aziCheie);
+  const celelalte = perioade.filter((p) => p.id !== editata);
 
   const offset = (luna.getDay() + 6) % 7;
   const nrZile = new Date(luna.getFullYear(), luna.getMonth() + 1, 0).getDate();
@@ -50,6 +54,31 @@ export default function ZileInchiseModal({
     } else {
       setPana(zi);
     }
+  }
+
+  function schimbaTitlul(t: string) {
+    // urarea urmează titlul doar cât timp n-a fost scrisă de mână
+    if (mesaj === urarePropusa(titlu)) setMesaj(urarePropusa(t));
+    setTitlu(t);
+  }
+
+  function goleste() {
+    setEditata(null);
+    setDe("");
+    setPana("");
+    setTitlu("");
+    setMesaj("");
+  }
+
+  function modifica(p: PerioadaInchisa) {
+    setEroare(null);
+    setEditata(p.id);
+    setDe(p.de);
+    setPana(p.pana);
+    setTitlu(p.titlu);
+    setMesaj(p.mesaj || urarePropusa(p.titlu));
+    const luniDe = new Date(`${p.de < aziCheie ? aziCheie : p.de}T12:00:00`);
+    setLuna(new Date(luniDe.getFullYear(), luniDe.getMonth(), 1));
   }
 
   async function cere(url: string, init: RequestInit): Promise<{ perioada?: PerioadaInchisa } | null> {
@@ -69,20 +98,20 @@ export default function ZileInchiseModal({
   }
 
   async function salveaza() {
-    const d = await cere("/api/admin/zile-inchise", {
-      method: "POST",
+    const d = await cere(editata ? `/api/admin/zile-inchise/${editata}` : "/api/admin/zile-inchise", {
+      method: editata ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ de, pana: capat, motiv }),
+      body: JSON.stringify({ de, pana: capat, titlu, mesaj }),
     });
     if (!d?.perioada) return;
-    onSchimba([...perioade, d.perioada].sort((a, b) => a.de.localeCompare(b.de)));
-    setDe("");
-    setPana("");
-    setMotiv("");
+    onSchimba([...celelalte, d.perioada].sort((a, b) => a.de.localeCompare(b.de)));
+    goleste();
   }
 
   async function redeschide(p: PerioadaInchisa) {
-    if (await cere(`/api/admin/zile-inchise/${p.id}`, { method: "DELETE" })) onSchimba(perioade.filter((x) => x.id !== p.id));
+    if (!(await cere(`/api/admin/zile-inchise/${p.id}`, { method: "DELETE" }))) return;
+    onSchimba(perioade.filter((x) => x.id !== p.id));
+    if (editata === p.id) goleste();
   }
 
   const sageata = "rounded p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-25";
@@ -103,12 +132,20 @@ export default function ZileInchiseModal({
         {viitoare.length > 0 && (
           <ul className="m-0 list-none space-y-2 border-b border-gray-100 p-5">
             {viitoare.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 rounded-lg bg-gray-100 px-3 py-2">
+              <li key={p.id} className={`flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 ${editata === p.id ? "ring-1 ring-inset ring-accent" : ""}`}>
                 <CalendarOff size={16} className="shrink-0 text-gray-500" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-gray-900">{perioadaText(p)}</div>
-                  {p.motiv && <div className="truncate text-xs text-gray-500">{p.motiv}</div>}
+                  <div className="truncate text-sm font-medium text-gray-900">{p.titlu || "Închis"}</div>
+                  <div className="text-xs text-gray-500">{perioadaText(p)}</div>
                 </div>
+                <button
+                  type="button"
+                  disabled={lucreaza}
+                  onClick={() => modifica(p)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-40"
+                >
+                  <Pencil size={13} /> Modifică
+                </button>
                 <button
                   type="button"
                   disabled={lucreaza}
@@ -145,7 +182,7 @@ export default function ZileInchiseModal({
             ))}
             {Array.from({ length: nrZile }, (_, i) => {
               const zi = cheie(new Date(luna.getFullYear(), luna.getMonth(), i + 1));
-              const inchisa = Boolean(perioadaZilei(perioade, zi));
+              const inchisa = Boolean(perioadaZilei(celelalte, zi));
               const margine = zi === de || zi === capat;
               const intre = Boolean(de) && zi > de && zi < capat;
               return (
@@ -209,15 +246,34 @@ export default function ZileInchiseModal({
           )}
 
           <label className="mt-3 block">
-            <span className="block text-xs font-medium text-gray-600">Motiv (îl vezi doar tu)</span>
+            <span className="block text-xs font-medium text-gray-600">Titlu</span>
             <input
-              value={motiv}
-              onChange={(e) => setMotiv(e.target.value)}
-              maxLength={100}
-              placeholder="ex. Sărbători"
+              value={titlu}
+              onChange={(e) => schimbaTitlul(e.target.value)}
+              maxLength={60}
+              placeholder="ex. Crăciun"
               className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-accent"
             />
           </label>
+
+          <label className="mt-3 block">
+            <span className="block text-xs font-medium text-gray-600">Mesaj pentru pacienți</span>
+            <input
+              value={mesaj}
+              onChange={(e) => setMesaj(e.target.value)}
+              maxLength={160}
+              placeholder="ex. Joy Optic vă urează Crăciun fericit!"
+              className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-accent"
+            />
+          </label>
+
+          {de && (
+            <div className="mt-3 rounded-lg border border-dashed border-gray-300 px-3 py-2">
+              <div className="text-[11px] font-medium text-gray-400">Pe site</div>
+              <div className="mt-0.5 text-[13px] text-gray-600">{inchisDe(titlu)}</div>
+              {mesaj.trim() && <div className="text-[13px] font-semibold text-heading">{mesaj}</div>}
+            </div>
+          )}
 
           {eroare && <div className="mt-3 rounded bg-red-50 px-3 py-2 text-xs text-red-700">{eroare}</div>}
 
@@ -227,8 +283,13 @@ export default function ZileInchiseModal({
             onClick={salveaza}
             className="mt-4 w-full rounded-lg bg-accent px-3.5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#218838] disabled:opacity-40"
           >
-            {lucreaza ? "Se salvează…" : pana && pana !== de ? "Închide zilele alese" : "Închide ziua aleasă"}
+            {lucreaza ? "Se salvează…" : editata ? "Salvează" : pana && pana !== de ? "Închide zilele alese" : "Închide ziua aleasă"}
           </button>
+          {editata && (
+            <button type="button" onClick={goleste} className="mt-2 w-full rounded-lg px-3.5 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100">
+              Renunță
+            </button>
+          )}
         </div>
       </div>
     </div>
