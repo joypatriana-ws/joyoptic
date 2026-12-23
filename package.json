@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:local": "mkdir -p .mongodata && mongod --dbpath .mongodata --bind_ip 127.0.0.1 --port 27018"
   },
   "dependencies": {
     "aos": "^2.3.4",

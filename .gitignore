@@ -52,3 +52,6 @@ next-env.d.ts
 # note, planuri, kit-uri (consent, anpc) și scripturi de lucru — locale, ca în celelalte proiecte
 docs/
 scripts/
+
+# baza locală (npm run db:local)
+/.mongodata/

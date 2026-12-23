@@ -5,6 +5,7 @@ import { sendBookingEmails } from "@/lib/email";
 import { Booking } from "@/lib/models";
 import { CONSULTATIE, doctors, hoursFor, phonePattern } from "@/lib/site";
 import { bucharestToUtc } from "@/lib/time";
+import { eZiInchisa } from "@/lib/closed-days";
 import { isDuplicateSlot, slotKey, takenSlots } from "@/lib/booking-slots";
 
 const schema = z.object({
@@ -41,6 +42,13 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { message: "Alege o dată și o oră din programul cabinetului (duminica este închis).", errors: { hour: "Alege o oră validă." } },
       { status: 400 },
+    );
+  }
+
+  if (await eZiInchisa(d.date)) {
+    return NextResponse.json(
+      { message: "Cabinetul este închis în ziua aleasă. Alege altă zi.", errors: { date: "Cabinetul este închis." } },
+      { status: 409 },
     );
   }
 

@@ -6,6 +6,7 @@ import { connectDb } from "@/lib/db";
 import { Booking } from "@/lib/models";
 import { CONSULTATIE, doctors, hoursFor } from "@/lib/site";
 import { bucharestToUtc } from "@/lib/time";
+import { eZiInchisa } from "@/lib/closed-days";
 import { isDuplicateSlot, slotKey, takenSlots } from "@/lib/booking-slots";
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -48,6 +49,13 @@ export async function POST(request: NextRequest) {
     }
     if (!doctors.some((d) => d.name === medic)) {
       return NextResponse.json({ error: "medic_invalid", message: "Medicul ales nu există." }, { status: 400 });
+    }
+
+    if (await eZiInchisa(data)) {
+      return NextResponse.json(
+        { error: "zi_inchisa", message: "Cabinetul e închis în ziua asta. O poți redeschide din „Zile închise”." },
+        { status: 409 },
+      );
     }
 
     const ocupat = { error: "ora_ocupata", message: "Intervalul e deja ocupat la acest medic. Alege altă oră." };

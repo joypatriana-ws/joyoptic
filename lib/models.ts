@@ -92,6 +92,16 @@ const userSchema = new Schema(
   { timestamps: true },
 );
 
+// zile întregi în care cabinetul e închis (sărbători, concediu); „YYYY-MM-DD", capetele incluse
+const closedPeriodSchema = new Schema(
+  {
+    from: { type: String, required: true },
+    to: { type: String, required: true, index: true },
+    reason: { type: String, default: "" },
+  },
+  { timestamps: true },
+);
+
 export type BookingDoc = InferSchemaType<typeof bookingSchema> & { _id: mongoose.Types.ObjectId };
 export type MessageDoc = InferSchemaType<typeof messageSchema> & { _id: mongoose.Types.ObjectId };
 export type PageDoc = InferSchemaType<typeof pageSchema> & { _id: mongoose.Types.ObjectId };
@@ -101,6 +111,9 @@ export type PostDoc = InferSchemaType<typeof postSchema> & { _id: mongoose.Types
 export const Booking =
   (mongoose.models.Booking as Model<InferSchemaType<typeof bookingSchema>>) ??
   mongoose.model("Booking", bookingSchema);
+export const ClosedPeriod =
+  (mongoose.models.ClosedPeriod as Model<InferSchemaType<typeof closedPeriodSchema>>) ??
+  mongoose.model("ClosedPeriod", closedPeriodSchema);
 export const Message =
   (mongoose.models.Message as Model<InferSchemaType<typeof messageSchema>>) ??
   mongoose.model("Message", messageSchema);

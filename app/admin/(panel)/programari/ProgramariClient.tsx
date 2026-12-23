@@ -4,10 +4,12 @@
 // adaptat pentru cabinet (tip consultație, medic, programul 09–19 / sâmbătă 09–12).
 
 import { useMemo, useState, useTransition } from "react";
-import { Ban, Check, ChevronLeft, ChevronRight, Clock, Mail, Phone, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { Ban, CalendarOff, Check, ChevronLeft, ChevronRight, Clock, Mail, Phone, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import ConfirmModal from "@/components/admin/ConfirmModal";
 import { Select, TimeSelect } from "@/components/custom-select";
+import { perioadaZilei, type PerioadaInchisa } from "@/lib/closed-period";
 import { doctors, hoursFor } from "@/lib/site";
+import ZileInchiseModal from "./ZileInchiseModal";
 
 export type Programare = {
   id: string;
@@ -49,8 +51,10 @@ function cheieZi(d: Date): string {
 
 const oreleZilei = (data: string) => hoursFor(new Date(`${data}T12:00:00`));
 
-export default function ProgramariClient({ programari: initiale }: { programari: Programare[] }) {
+export default function ProgramariClient({ programari: initiale, inchise: inchiseInitiale }: { programari: Programare[]; inchise: PerioadaInchisa[] }) {
   const [programari, setProgramari] = useState(initiale);
+  const [inchise, setInchise] = useState(inchiseInitiale);
+  const [arataInchise, setArataInchise] = useState(false);
   const [deschisa, setDeschisa] = useState<Programare | null>(null);
   const [adauga, setAdauga] = useState(false);
   const [salveaza, setSalveaza] = useState(false);
@@ -136,6 +140,9 @@ export default function ProgramariClient({ programari: initiale }: { programari:
   const eAzi = (d: Date) => cheieZi(d) === cheieZi(azi);
   const aleseZi = ziAleasa ? (peZi.get(ziAleasa) ?? []) : [];
 
+  const ziInchisa = ziAleasa ? perioadaZilei(inchise, ziAleasa) : undefined;
+  const sePoateProgramat = Boolean(ziAleasa) && !ziInchisa && oreleZilei(ziAleasa ?? "").length > 0;
+
   const active = programari.filter((p) => !p.anulata).length;
   const viitoare = programari.filter((p) => p.data >= cheieZi(azi) && !p.anulata).length;
   const neconfirmate = programari.filter((p) => p.data >= cheieZi(azi) && !p.anulata && !p.confirmata).length;
@@ -150,6 +157,14 @@ export default function ProgramariClient({ programari: initiale }: { programari:
             {neconfirmate > 0 && <> · {neconfirmate} neconfirmate</>} · {active} active în total
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setArataInchise(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+        >
+          <CalendarOff size={15} /> Zile închise
+        </button>
         <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white p-1">
           <button
             type="button"
@@ -178,6 +193,7 @@ export default function ProgramariClient({ programari: initiale }: { programari:
             <ChevronRight size={16} />
           </button>
         </div>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -198,6 +214,7 @@ export default function ProgramariClient({ programari: initiale }: { programari:
               const cheie = cheieZi(d);
               const ale = peZi.get(cheie) ?? [];
               const selectata = cheie === ziAleasa;
+              const inchisa = perioadaZilei(inchise, cheie);
               return (
                 <button
                   key={cheie}
@@ -205,7 +222,7 @@ export default function ProgramariClient({ programari: initiale }: { programari:
                   onClick={() => setZiAleasa(cheie)}
                   className={`min-h-[86px] border-b border-r border-gray-100 p-1.5 text-left align-top transition-colors last:border-r-0 ${
                     selectata ? "bg-accent/5 ring-1 ring-inset ring-accent/40" : "hover:bg-gray-50"
-                  } ${dinLuna(d) ? "" : "bg-gray-50/60"}`}
+                  } ${inchisa && !selectata ? "bg-gray-100" : dinLuna(d) ? "" : "bg-gray-50/60"}`}
                 >
                   <span
                     className={`inline-flex h-5 min-w-5 items-center justify-center rounded px-1 text-xs ${
@@ -215,6 +232,11 @@ export default function ProgramariClient({ programari: initiale }: { programari:
                     {d.getDate()}
                   </span>
                   <div className="mt-1 space-y-0.5">
+                    {inchisa && (
+                      <div className="truncate rounded bg-gray-300 px-1 py-0.5 text-[10px] font-medium leading-tight text-gray-800" title={inchisa.motiv || "Închis"}>
+                        Închis
+                      </div>
+                    )}
                     {ale.slice(0, 3).map((p) => {
                       const c = culoare(p);
                       return (
@@ -239,6 +261,7 @@ export default function ProgramariClient({ programari: initiale }: { programari:
               ["#fef3c7", "În așteptare"],
               ["#dcfce7", "Confirmată"],
               ["#fee2e2", "Anulată"],
+              ["#d1d5db", "Închis"],
             ].map(([bg, et]) => (
               <span key={et} className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: bg }} />
@@ -256,7 +279,7 @@ export default function ProgramariClient({ programari: initiale }: { programari:
               : "Alege o zi"}
           </h2>
 
-          {ziAleasa && oreleZilei(ziAleasa).length > 0 && (
+          {ziAleasa && sePoateProgramat && (
             <button
               type="button"
               onClick={() => {
@@ -269,12 +292,24 @@ export default function ProgramariClient({ programari: initiale }: { programari:
             </button>
           )}
 
-          {ziAleasa && oreleZilei(ziAleasa).length === 0 && (
+          {ziInchisa && (
+            <button
+              type="button"
+              onClick={() => setArataInchise(true)}
+              className="mt-3 flex w-full items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-200"
+            >
+              <CalendarOff size={15} className="shrink-0 text-gray-500" />
+              <span className="min-w-0 flex-1 truncate">Închis{ziInchisa.motiv && ` · ${ziInchisa.motiv}`}</span>
+              <span className="shrink-0 text-xs font-medium text-[#1e7e34]">Modifică</span>
+            </button>
+          )}
+
+          {ziAleasa && !ziInchisa && oreleZilei(ziAleasa).length === 0 && (
             <div className="mt-3 text-sm text-gray-400">Duminica cabinetul e închis.</div>
           )}
 
           {aleseZi.length === 0 ? (
-            oreleZilei(ziAleasa ?? "").length > 0 && <div className="mt-3 text-sm text-gray-400">Nicio programare în ziua asta.</div>
+            sePoateProgramat && <div className="mt-3 text-sm text-gray-400">Nicio programare în ziua asta.</div>
           ) : (
             <div className="mt-3 space-y-2.5">
               {aleseZi.map((p) => {
@@ -315,6 +350,10 @@ export default function ProgramariClient({ programari: initiale }: { programari:
           )}
         </div>
       </div>
+
+      {arataInchise && (
+        <ZileInchiseModal perioade={inchise} programari={programari} onSchimba={setInchise} onInchide={() => setArataInchise(false)} />
+      )}
 
       {adauga && ziAleasa && (
         <ProgramareNouaModal

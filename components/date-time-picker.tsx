@@ -49,6 +49,7 @@ export function DateTimePicker({
   onChange,
   slotsFor,
   takenFor,
+  closedNote,
   required,
   buttonClassName,
   placeholder = "Data și ora",
@@ -61,6 +62,8 @@ export function DateTimePicker({
   slotsFor: (date: string) => string[];
   /** intervalele ocupate dintr-o zi (din server) */
   takenFor: (date: string) => Promise<string[]>;
+  /** zilele închise ale lunii afișate (sărbători, concediu), scrise sub calendar */
+  closedNote?: (luna: string) => string;
   required?: boolean;
   buttonClassName: string;
   placeholder?: string;
@@ -215,6 +218,9 @@ export function DateTimePicker({
                 })}
               </div>
               <div className="mt-2 text-[12px] text-default/60">Duminica cabinetul este închis.</div>
+              {closedNote?.(iso(luna).slice(0, 7)) && (
+                <div className="mt-1 text-[13px] font-medium text-heading">{closedNote(iso(luna).slice(0, 7))}</div>
+              )}
             </div>
 
             {/* 2. ora, 3. minutul — „segmented pills" */}

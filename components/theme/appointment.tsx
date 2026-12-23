@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { rowClasses, sectionClasses } from "@/lib/theme-classes.mjs";
+import { perioadaText, perioadaZilei } from "@/lib/closed-period";
 import { doctors, hoursFor, phonePattern } from "@/lib/site";
 import { sectionId } from "@/lib/slugs.mjs";
 import { Select } from "@/components/custom-select";
@@ -32,11 +33,33 @@ export function Appointment() {
   const [cand, setCand] = useState({ date: "", hour: "" });
   const [doctor, setDoctor] = useState("");
 
+  // zilele închise din admin (sărbători, concediu); serverul le verifică oricum la trimitere
+  const [inchise, setInchise] = useState<{ de: string; pana: string }[]>([]);
+  const citesteInchise = useCallback(
+    () =>
+      fetch("/api/programare/inchis")
+        .then((r) => r.json())
+        .then((d: { perioade?: { de: string; pana: string }[] }) => setInchise(d.perioade ?? []))
+        .catch(() => {}),
+    [],
+  );
+  useEffect(() => {
+    void citesteInchise();
+  }, [citesteInchise]);
+  const closedNote = useCallback(
+    (luna: string) => {
+      const ale = inchise.filter((p) => p.de.slice(0, 7) <= luna && luna <= p.pana.slice(0, 7));
+      return ale.length ? `Închis: ${ale.map(perioadaText).join(", ")}.` : "";
+    },
+    [inchise],
+  );
+
   /** Intervalele de program ale zilei; azi, doar cele care n-au trecut (ora României). */
   const slotsFor = useCallback((date: string) => {
+    if (perioadaZilei(inchise, date)) return [];
     const acum = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
     return hoursFor(new Date(`${date}T12:00:00`)).filter((h) => !(date === todayIso() && h <= acum));
-  }, []);
+  }, [inchise]);
 
   /** Intervalele deja ocupate (doar orele, fără date despre pacienți). */
   // fiecare medic are programările lui, deci orele ocupate se cer pentru medicul ales
@@ -72,7 +95,10 @@ export function Appointment() {
       if (!res.ok) {
         setStatus({ kind: "error", message: data.message || "A apărut o eroare. Încearcă din nou." });
         // intervalul a fost luat între timp: golim ora, ca pacientul să aleagă alta (pickerul recitește orele ocupate)
-        if (res.status === 409) setCand((c) => ({ ...c, hour: "" }));
+        if (res.status === 409) {
+          setCand((c) => ({ ...c, hour: "" }));
+          void citesteInchise();
+        }
         return;
       }
       setStatus({ kind: "sent" });
@@ -150,6 +176,7 @@ export function Appointment() {
                 onChange={setCand}
                 slotsFor={slotsFor}
                 takenFor={takenFor}
+                closedNote={closedNote}
                 disabled={!doctor}
                 disabledText="Alege întâi medicul"
                 buttonClassName={select}

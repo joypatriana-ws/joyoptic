@@ -1,6 +1,7 @@
 import { connectDb } from "@/lib/db";
 import { Booking } from "@/lib/models";
 import { bucharestParts } from "@/lib/admin/bookings";
+import { perioadeInchise } from "@/lib/closed-days";
 import ProgramariClient, { type Programare } from "./ProgramariClient";
 
 export const dynamic = "force-dynamic";
@@ -30,5 +31,6 @@ async function iaProgramarile(): Promise<Programare[]> {
 
 /** Programările într-un calendar lunar (ProgramariClient din kulttur, adaptat). */
 export default async function PaginaProgramari() {
-  return <ProgramariClient programari={await iaProgramarile()} />;
+  const [programari, inchise] = await Promise.all([iaProgramarile(), perioadeInchise({ toate: true })]);
+  return <ProgramariClient programari={programari} inchise={inchise} />;
 }
