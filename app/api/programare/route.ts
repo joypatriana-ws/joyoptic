@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   const allowed = hoursFor(new Date(`${d.date}T12:00:00`));
   if (!allowed.includes(d.hour) || start.getTime() < Date.now()) {
     return NextResponse.json(
-      { message: "Alege o dată și o oră din programul cabinetului (duminica este închis).", errors: { hour: "Alege o oră validă." } },
+      { message: "Alege o dată și o oră din programul cabinetului (sâmbăta și duminica este închis).", errors: { hour: "Alege o oră validă." } },
       { status: 400 },
     );
   }

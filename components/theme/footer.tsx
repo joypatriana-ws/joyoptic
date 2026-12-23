@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { rowClasses } from "@/lib/theme-classes.mjs";
-import { footerMenu, servicesMenu, site } from "@/lib/site";
+import { footerMenu, program, servicesMenu, site } from "@/lib/site";
 
 const legalMenu = [
   { href: "/politica-de-confidentialitate", title: "Politica de confidențialitate" },
@@ -90,15 +90,11 @@ export function Footer() {
           <div className="mb-[30px] md:w-1/2 lg:w-1/4">
             <h4 className={h4}>Program</h4>
             <ul className={ul}>
-              <li className={li}>
-                <strong className="me-1">Luni - Vineri:</strong> 09:00 - 19:00
-              </li>
-              <li className={li}>
-                <strong className="me-1">Sâmbătă:</strong> 09:00 - 12:00
-              </li>
-              <li className={li}>
-                <strong className="me-1">Duminică:</strong> Închis
-              </li>
+              {program.map((p) => (
+                <li key={p.zile} className={li}>
+                  <strong className="me-1">{p.zile}</strong> {p.ore}
+                </li>
+              ))}
             </ul>
           </div>
         </div>

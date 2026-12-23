@@ -1,18 +1,7 @@
 import type { MetadataRoute } from "next";
+import { publicPaths } from "@/lib/public-pages";
 import { site } from "@/lib/site";
-import { pageSlugs } from "@/lib/slugs.mjs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = Object.entries(pageSlugs)
-    .filter(([legacy]) => legacy !== "hero")
-    .map(([, slug]) => ({ url: `${site.url}/${slug}` }));
-
-  return [
-    { url: site.url, priority: 1 },
-    { url: `${site.url}/contact` },
-    { url: `${site.url}/politica-de-confidentialitate` },
-    { url: `${site.url}/cookies` },
-    ...pages,
-    { url: `${site.url}/blog/importanta-unui-consult-oftalmologic-regulat` },
-  ];
+  return publicPaths.map((p) => (p === "/" ? { url: site.url, priority: 1 } : { url: site.url + p }));
 }

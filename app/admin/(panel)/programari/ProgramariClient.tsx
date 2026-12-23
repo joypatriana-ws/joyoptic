@@ -1,14 +1,14 @@
 "use client";
 
 // După ProgramariClient din kulttur: calendar lunar + ziua aleasă + detalii cu starea,
-// adaptat pentru cabinet (tip consultație, medic, programul 09–19 / sâmbătă 09–12).
+// adaptat pentru cabinet (tip consultație, medic, programul luni–vineri 09–19).
 
 import { useMemo, useState, useTransition } from "react";
 import { Ban, CalendarOff, Check, ChevronLeft, ChevronRight, Clock, Mail, Phone, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import ConfirmModal from "@/components/admin/ConfirmModal";
 import { Select, TimeSelect } from "@/components/custom-select";
 import { perioadaZilei, type PerioadaInchisa } from "@/lib/closed-period";
-import { doctors, hoursFor } from "@/lib/site";
+import { doctors, hoursFor, WEEKEND_INCHIS } from "@/lib/site";
 import ZileInchiseModal from "./ZileInchiseModal";
 
 export type Programare = {
@@ -324,7 +324,7 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
             ))}
 
           {ziAleasa && !ziInchisa && oreleZilei(ziAleasa).length === 0 && (
-            <div className="mt-3 text-sm text-gray-400">Duminica cabinetul e închis.</div>
+            <div className="mt-3 text-sm text-gray-400">{WEEKEND_INCHIS}</div>
           )}
 
           {aleseZi.length === 0 ? (

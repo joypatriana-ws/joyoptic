@@ -4,6 +4,7 @@
 // Valorile ajung în formular prin două inputuri ascunse, validate (date + hour), deci API-ul rămâne același.
 
 import { useEffect, useId, useRef, useState } from "react";
+import { WEEKEND_INCHIS } from "@/lib/site";
 import { Floating, useOutsideClose } from "./floating";
 
 const ZILE = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"];
@@ -221,7 +222,7 @@ export function DateTimePicker({
                 })}
               </div>
               <div className="mt-2 min-h-10 text-[12px] text-default/60" aria-live="polite">
-                {nota?.text ?? "Duminica cabinetul este închis."}
+                {nota?.text ?? WEEKEND_INCHIS}
                 {nota?.mesaj && <div className="mt-0.5 text-[13px] font-bold text-heading">{nota.mesaj}</div>}
               </div>
             </div>
