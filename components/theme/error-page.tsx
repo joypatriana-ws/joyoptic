@@ -65,7 +65,7 @@ export function ErrorPage({
             <a href={site.phoneHref} className="font-semibold">
               {site.phone}
             </a>{" "}
-            — luni–vineri 09:00–19:00.
+            — luni–vineri 09:00–17:00.
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 // După ProgramariClient din kulttur: calendar lunar + ziua aleasă + detalii cu starea,
-// adaptat pentru cabinet (tip consultație, medic, programul luni–vineri 09–19).
+// adaptat pentru cabinet (tip consultație, medic, programul luni–vineri 09–17).
 
 import { useMemo, useState, useTransition } from "react";
 import { Ban, CalendarOff, Check, ChevronLeft, ChevronRight, Clock, Mail, Phone, Plus, RotateCcw, Trash2, X } from "lucide-react";

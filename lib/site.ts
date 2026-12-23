@@ -109,7 +109,7 @@ export const phonePattern = /^(07[1-9]\d{7}|02\d{7}|03\d{7})$/;
 
 /** Programul afișat (subsol, pagina de eroare, llms.txt); intervalele de programare: hoursFor, mai jos. */
 export const program = [
-  { zile: "Luni - Vineri:", ore: "09:00 - 19:00" },
+  { zile: "Luni - Vineri:", ore: "09:00 - 17:00" },
   { zile: "Sâmbătă - Duminică:", ore: "Închis" },
 ];
 export const WEEKEND_INCHIS = "Sâmbăta și duminica cabinetul este închis.";
@@ -128,10 +128,10 @@ function slots(from: string, to: string): string[] {
 
 /**
  * Intervalele de programare ale zilei, din 15 în 15 minute, în programul cabinetului:
- * luni–vineri 09:00–19:00, sâmbătă și duminică închis (sâmbăta din 23.12.2026, cerut de cabinet).
+ * luni–vineri 09:00–17:00, sâmbătă și duminică închis (sâmbăta din 23.12.2026, cerut de cabinet).
  */
 export function hoursFor(date: Date): string[] {
   const day = date.getDay();
   if (day === 0 || day === 6) return [];
-  return slots("09:00", "19:00");
+  return slots("09:00", "17:00");
 }
