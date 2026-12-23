@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Poppins, Raleway, Roboto } from "next/font/google";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-// Fonturile temei Medilab: Roboto (text), Poppins (titluri), Raleway (meniu)
-const roboto = Roboto({ variable: "--font-roboto", subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "700"] });
-const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
-const raleway = Raleway({ variable: "--font-raleway", subsets: ["latin", "latin-ext"], weight: ["400", "500"] });
 
 // Titlul și descrierea implicite sunt ale primei pagini; restul paginilor le au în lib/seo.ts
 export const metadata: Metadata = {
@@ -24,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ro" className={`${roboto.variable} ${poppins.variable} ${raleway.variable}`}>
+    <html lang="ro" className={fontVariables}>
       <body>{children}</body>
     </html>
   );

@@ -20,9 +20,9 @@
   --color-nav-hover: #1e8b57;
   --color-body: #212529;
 
-  --font-sans: var(--font-roboto), system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-heading: var(--font-poppins), sans-serif;
-  --font-nav: var(--font-raleway), sans-serif;
+  --font-sans: var(--font-roboto-latin), var(--font-roboto-ext), system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-poppins-latin), var(--font-poppins-ext), sans-serif;
+  --font-nav: var(--font-raleway-latin), var(--font-raleway-ext), sans-serif;
 
   --breakpoint-sm: 576px;
   --breakpoint-md: 768px;
