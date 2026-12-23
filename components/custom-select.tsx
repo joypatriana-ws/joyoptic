@@ -7,7 +7,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Floating, useOutsideClose } from "./floating";
 
-export type Option = { value: string; label: string };
+export type Option = { value: string; label: string; disabled?: boolean; note?: string };
 
 /** Câmpul + panoul lui (în portal); închide la click în afara amândurora. */
 function useDropdown(open: boolean, close: () => void) {
@@ -75,6 +75,7 @@ export function Select({
   }
 
   function alege(v: string) {
+    if (options.find((o) => o.value === v)?.disabled) return;
     onChange(v);
     setOpen(false);
     buttonRef.current?.focus();
@@ -136,14 +137,16 @@ export function Select({
               key={o.value}
               role="option"
               aria-selected={o.value === value}
+              aria-disabled={o.disabled || undefined}
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => alege(o.value)}
-              className={`cursor-pointer rounded px-3 py-2 text-[14px] leading-snug ${
-                o.value === value ? "font-medium text-accent" : "text-body"
-              } ${i === active ? "bg-accent/10" : ""}`}
+              className={`rounded px-3 py-2 text-[14px] leading-snug ${o.disabled ? "cursor-not-allowed" : "cursor-pointer"} ${
+                o.disabled ? "text-default/35" : o.value === value ? "font-medium text-accent" : "text-body"
+              } ${i === active && !o.disabled ? "bg-accent/10" : ""}`}
             >
               {o.label}
+              {o.note && <span className={`block text-[12px] font-normal ${o.disabled ? "text-default/60" : "text-default/70"}`}>{o.note}</span>}
             </li>
           ))}
           </ul>

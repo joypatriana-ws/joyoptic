@@ -140,6 +140,7 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
   const eAzi = (d: Date) => cheieZi(d) === cheieZi(azi);
   const aleseZi = ziAleasa ? (peZi.get(ziAleasa) ?? []) : [];
 
+  const absentiIn = (zi: string) => inchise.filter((p) => p.medic && p.de <= zi && zi <= p.pana);
   const ziInchisa = ziAleasa ? perioadaZilei(inchise, ziAleasa) : undefined;
   const sePoateProgramat = Boolean(ziAleasa) && !ziInchisa && oreleZilei(ziAleasa ?? "").length > 0;
 
@@ -237,6 +238,11 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
                         {inchisa.titlu || "Închis"}
                       </div>
                     )}
+                    {absentiIn(cheie).map((a) => (
+                      <div key={a.id} className="truncate rounded border border-gray-300 px-1 py-0.5 text-[10px] leading-tight text-gray-600" title={`${a.medic} lipsește`}>
+                        Lipsește {a.medic.replace(/^Dr\.\s*/, "")}
+                      </div>
+                    ))}
                     {ale.slice(0, 3).map((p) => {
                       const c = culoare(p);
                       return (
@@ -304,6 +310,19 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
             </button>
           )}
 
+          {ziAleasa &&
+            absentiIn(ziAleasa).map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => setArataInchise(true)}
+                className="mt-3 flex w-full items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100"
+              >
+                <span className="min-w-0 flex-1 truncate">Lipsește {a.medic}</span>
+                <span className="shrink-0 text-xs font-medium text-[#1e7e34]">Modifică</span>
+              </button>
+            ))}
+
           {ziAleasa && !ziInchisa && oreleZilei(ziAleasa).length === 0 && (
             <div className="mt-3 text-sm text-gray-400">Duminica cabinetul e închis.</div>
           )}
@@ -358,6 +377,7 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
       {adauga && ziAleasa && (
         <ProgramareNouaModal
           data={ziAleasa}
+          absenti={absentiIn(ziAleasa).map((a) => a.medic)}
           luate={aleseZi.filter((p) => !p.anulata).map((p) => ({ ora: p.ora, medic: p.medic ?? "" }))}
           onInchide={() => setAdauga(false)}
           onSalvat={() => {
@@ -394,11 +414,14 @@ export default function ProgramariClient({ programari: initiale, inchise: inchis
 /** Programare luată la telefon sau la cabinet. Se salvează direct confirmată. */
 function ProgramareNouaModal({
   data,
+  absenti,
   luate,
   onInchide,
   onSalvat,
 }: {
   data: string;
+  /** medicii care lipsesc în ziua asta */
+  absenti: string[];
   /** programările active ale zilei; fiecare medic are programările lui */
   luate: { ora: string; medic: string }[];
   onInchide: () => void;
@@ -481,7 +504,12 @@ function ProgramareNouaModal({
                 if (luate.some((l) => l.medic === v && l.ora === ora)) setOra("");
               }}
               placeholder="Alege medicul"
-              options={[...doctors.map((d) => ({ value: d.name, label: `${d.name} - ${d.specialization}` }))]}
+              options={doctors.map((d) => ({
+                value: d.name,
+                label: `${d.name} - ${d.specialization}`,
+                disabled: absenti.includes(d.name),
+                note: absenti.includes(d.name) ? "lipsește în ziua asta" : undefined,
+              }))}
               buttonClassName={camp}
             />
           </label>

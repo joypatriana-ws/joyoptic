@@ -1,8 +1,22 @@
-/** O perioadă în care cabinetul e închis (sărbători, concediu). Zile întregi, „YYYY-MM-DD", capetele incluse. */
-export type PerioadaInchisa = { id: string; de: string; pana: string; titlu: string; mesaj: string };
+/** O perioadă în care cabinetul e închis (medic gol) sau lipsește un medic. Zile întregi, „YYYY-MM-DD", capetele incluse. */
+export type PerioadaInchisa = { id: string; medic: string; de: string; pana: string; titlu: string; mesaj: string };
 
-export const perioadaZilei = <T extends { de: string; pana: string }>(perioade: T[], data: string): T | undefined =>
-  perioade.find((p) => p.de <= data && data <= p.pana);
+/** Perioada care închide ziua: a cabinetului și, dacă e dat, a medicului. */
+export const perioadaZilei = <T extends { medic: string; de: string; pana: string }>(perioade: T[], data: string, medic = ""): T | undefined =>
+  perioade.find((p) => (!p.medic || p.medic === medic) && p.de <= data && data <= p.pana);
+
+/** De la atâtea zile de absență rămase, medicul nu se mai poate alege la programare. */
+const ZILE_DEZACTIVAT = 14;
+
+/** Absența de azi a unui medic: când revine și dacă e destul de lungă ca să fie dezactivat în listă. */
+export function absentaMedic(perioade: { medic: string; de: string; pana: string }[], medic: string, azi: string) {
+  const p = perioade.find((x) => x.medic === medic && x.de <= azi && azi <= x.pana);
+  if (!p) return null;
+  const revine = new Date(`${p.pana}T12:00:00`);
+  revine.setDate(revine.getDate() + 1);
+  const ramase = Math.round((revine.getTime() - new Date(`${azi}T12:00:00`).getTime()) / 86_400_000);
+  return { text: `revine pe ${revine.toLocaleDateString("ro-RO", { day: "numeric", month: "long" })}`, dezactivat: ramase >= ZILE_DEZACTIVAT };
+}
 
 /** „24 decembrie – 2 ianuarie" sau „1 decembrie" */
 export function perioadaText({ de, pana }: { de: string; pana: string }): string {

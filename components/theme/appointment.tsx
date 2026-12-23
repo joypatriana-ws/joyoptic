@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { rowClasses, sectionClasses } from "@/lib/theme-classes.mjs";
-import { inchisDe, perioadaZilei } from "@/lib/closed-period";
+import { absentaMedic, inchisDe, perioadaZilei } from "@/lib/closed-period";
 import { doctors, hoursFor, phonePattern } from "@/lib/site";
 import { sectionId } from "@/lib/slugs.mjs";
 import { Select } from "@/components/custom-select";
@@ -34,12 +34,12 @@ export function Appointment() {
   const [doctor, setDoctor] = useState("");
 
   // zilele închise din admin (sărbători, concediu); serverul le verifică oricum la trimitere
-  const [inchise, setInchise] = useState<{ de: string; pana: string; titlu: string; mesaj: string }[]>([]);
+  const [inchise, setInchise] = useState<{ medic: string; de: string; pana: string; titlu: string; mesaj: string }[]>([]);
   const citesteInchise = useCallback(
     () =>
       fetch("/api/programare/inchis")
         .then((r) => r.json())
-        .then((d: { perioade?: { de: string; pana: string; titlu: string; mesaj: string }[] }) => setInchise(d.perioade ?? []))
+        .then((d: { perioade?: { medic: string; de: string; pana: string; titlu: string; mesaj: string }[] }) => setInchise(d.perioade ?? []))
         .catch(() => {}),
     [],
   );
@@ -56,10 +56,10 @@ export function Appointment() {
 
   /** Intervalele de program ale zilei; azi, doar cele care n-au trecut (ora României). */
   const slotsFor = useCallback((date: string) => {
-    if (perioadaZilei(inchise, date)) return [];
+    if (perioadaZilei(inchise, date, doctor)) return [];
     const acum = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
     return hoursFor(new Date(`${date}T12:00:00`)).filter((h) => !(date === todayIso() && h <= acum));
-  }, [inchise]);
+  }, [inchise, doctor]);
 
   /** Intervalele deja ocupate (doar orele, fără date despre pacienți). */
   // fiecare medic are programările lui, deci orele ocupate se cer pentru medicul ales
@@ -161,10 +161,14 @@ export function Appointment() {
                 onChange={(v) => {
                   setDoctor(v);
                   // ora aleasă era liberă la alt medic: se alege din nou
-                  if (v !== doctor) setCand((c) => ({ ...c, hour: "" }));
+                  if (v !== doctor) setCand((c) => ({ date: c.date && perioadaZilei(inchise, c.date, v) ? "" : c.date, hour: "" }));
                 }}
                 placeholder="Selectează medicul"
-                options={doctors.map((d) => ({ value: d.name, label: `${d.name} - ${d.specialization}` }))}
+                options={doctors.map((d) => {
+                  // medicul care lipsește azi: scrie când revine; la o absență lungă nu se mai poate alege
+                  const absenta = absentaMedic(inchise, d.name, todayIso());
+                  return { value: d.name, label: `${d.name} - ${d.specialization}`, note: absenta?.text, disabled: absenta?.dezactivat };
+                })}
                 buttonClassName={select}
               />
             </div>

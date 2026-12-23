@@ -51,9 +51,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "medic_invalid", message: "Medicul ales nu există." }, { status: 400 });
     }
 
-    if (await eZiInchisa(data)) {
+    if (await eZiInchisa(data, medic)) {
       return NextResponse.json(
-        { error: "zi_inchisa", message: "Cabinetul e închis în ziua asta. O poți redeschide din „Zile închise”." },
+        { error: "zi_inchisa", message: "Cabinetul e închis sau medicul lipsește în ziua asta. Se schimbă din „Zile închise”." },
         { status: 409 },
       );
     }

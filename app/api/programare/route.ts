@@ -45,9 +45,9 @@ export async function POST(req: Request) {
     );
   }
 
-  if (await eZiInchisa(d.date)) {
+  if (await eZiInchisa(d.date, d.doctor)) {
     return NextResponse.json(
-      { message: "Cabinetul este închis în ziua aleasă. Alege altă zi.", errors: { date: "Cabinetul este închis." } },
+      { message: "În ziua aleasă nu se fac programări la acest medic. Alege altă zi.", errors: { date: "Zi indisponibilă." } },
       { status: 409 },
     );
   }

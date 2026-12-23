@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { pageSlugs } from "./lib/slugs.mjs";
 
 const nextConfig: NextConfig = {
+  // fără butonul Next.js din colț, în dezvoltare (demo la client)
+  devIndicators: false,
   // build-urile de test (ex. ale lui Claude) pot folosi alt folder, ca să nu strice cache-ul lui `pnpm dev` din .next
   distDir: process.env.NEXT_DIST_DIR || ".next",
   async redirects() {

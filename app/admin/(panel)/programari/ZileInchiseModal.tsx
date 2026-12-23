@@ -3,10 +3,13 @@
 // „Zile închise": prima și ultima zi se aleg direct în calendar; zilele acelea nu se mai pot rezerva.
 
 import { useState } from "react";
-import { CalendarOff, ChevronLeft, ChevronRight, Pencil, Phone, Trash2, X } from "lucide-react";
-import { inchisDe, perioadaText, perioadaZilei, urarePropusa, type PerioadaInchisa } from "@/lib/closed-period";
+import { CalendarOff, ChevronLeft, ChevronRight, Phone, Plus, Trash2, X } from "lucide-react";
+import { Select } from "@/components/custom-select";
+import { inchisDe, perioadaText, urarePropusa, type PerioadaInchisa } from "@/lib/closed-period";
+import { doctors } from "@/lib/site";
 import type { Programare } from "./ProgramariClient";
 
+const CABINET = "cabinet";
 const ZILE = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"];
 const cheie = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -26,6 +29,8 @@ export default function ZileInchiseModal({
   const [luna, setLuna] = useState(() => new Date(azi.getFullYear(), azi.getMonth(), 1));
   const [de, setDe] = useState("");
   const [pana, setPana] = useState("");
+  // gol = tot cabinetul; altfel medicul care lipsește
+  const [medic, setMedic] = useState("");
   const [titlu, setTitlu] = useState("");
   const [mesaj, setMesaj] = useState("");
   // perioada care se modifică; null = una nouă
@@ -36,11 +41,13 @@ export default function ZileInchiseModal({
   const capat = pana || de;
   const afectate = de
     ? programari
-        .filter((p) => !p.anulata && p.data >= de && p.data <= capat)
+        .filter((p) => !p.anulata && (!medic || p.medic === medic) && p.data >= de && p.data <= capat)
         .sort((a, b) => `${a.data} ${a.ora}`.localeCompare(`${b.data} ${b.ora}`))
     : [];
   const viitoare = perioade.filter((p) => p.pana >= aziCheie);
+  const selectata = perioade.find((p) => p.id === editata);
   const celelalte = perioade.filter((p) => p.id !== editata);
+  const blocate = celelalte.filter((p) => p.medic === medic);
 
   const offset = (luna.getDay() + 6) % 7;
   const nrZile = new Date(luna.getFullYear(), luna.getMonth() + 1, 0).getDate();
@@ -64,6 +71,7 @@ export default function ZileInchiseModal({
 
   function goleste() {
     setEditata(null);
+    setMedic("");
     setDe("");
     setPana("");
     setTitlu("");
@@ -73,6 +81,7 @@ export default function ZileInchiseModal({
   function modifica(p: PerioadaInchisa) {
     setEroare(null);
     setEditata(p.id);
+    setMedic(p.medic);
     setDe(p.de);
     setPana(p.pana);
     setTitlu(p.titlu);
@@ -101,7 +110,7 @@ export default function ZileInchiseModal({
     const d = await cere(editata ? `/api/admin/zile-inchise/${editata}` : "/api/admin/zile-inchise", {
       method: editata ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ de, pana: capat, titlu, mesaj }),
+      body: JSON.stringify({ medic, de, pana: capat, titlu, mesaj }),
     });
     if (!d?.perioada) return;
     onSchimba([...celelalte, d.perioada].sort((a, b) => a.de.localeCompare(b.de)));
@@ -118,7 +127,7 @@ export default function ZileInchiseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8" onClick={onInchide} role="presentation">
-      <div className="w-full max-w-md rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Zile închise">
+      <div className="w-full max-w-3xl rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Zile închise">
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 p-5">
           <div>
             <h2 className="m-0 text-base font-semibold text-gray-900">Zile închise</h2>
@@ -129,37 +138,19 @@ export default function ZileInchiseModal({
           </button>
         </div>
 
-        {viitoare.length > 0 && (
-          <ul className="m-0 list-none space-y-2 border-b border-gray-100 p-5">
-            {viitoare.map((p) => (
-              <li key={p.id} className={`flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 ${editata === p.id ? "ring-1 ring-inset ring-accent" : ""}`}>
-                <CalendarOff size={16} className="shrink-0 text-gray-500" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium text-gray-900">{p.titlu || "Închis"}</div>
-                  <div className="text-xs text-gray-500">{perioadaText(p)}</div>
-                </div>
-                <button
-                  type="button"
-                  disabled={lucreaza}
-                  onClick={() => modifica(p)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-40"
-                >
-                  <Pencil size={13} /> Modifică
-                </button>
-                <button
-                  type="button"
-                  disabled={lucreaza}
-                  onClick={() => redeschide(p)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-40"
-                >
-                  <Trash2 size={13} /> Redeschide
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
+        <div className="sm:grid sm:grid-cols-[1fr_17rem]">
         <div className="p-5">
+          <div className="mb-4">
+            <span className="block text-xs font-medium text-gray-600">Cine</span>
+            <Select
+              name="cine"
+              value={medic || CABINET}
+              onChange={(v) => setMedic(v === CABINET ? "" : v)}
+              placeholder="Tot cabinetul"
+              options={[{ value: CABINET, label: "Tot cabinetul" }, ...doctors.map((d) => ({ value: d.name, label: d.name }))]}
+              buttonClassName="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-accent"
+            />
+          </div>
           <div className="mb-2 flex items-center justify-between">
             <button type="button" className={sageata} disabled={luna <= azi} onClick={() => setLuna(new Date(luna.getFullYear(), luna.getMonth() - 1, 1))} aria-label="Luna anterioară">
               <ChevronLeft size={16} />
@@ -182,7 +173,7 @@ export default function ZileInchiseModal({
             ))}
             {Array.from({ length: nrZile }, (_, i) => {
               const zi = cheie(new Date(luna.getFullYear(), luna.getMonth(), i + 1));
-              const inchisa = Boolean(perioadaZilei(celelalte, zi));
+              const inchisa = Boolean(blocate.find((p) => p.de <= zi && zi <= p.pana));
               const margine = zi === de || zi === capat;
               const intre = Boolean(de) && zi > de && zi < capat;
               return (
@@ -213,7 +204,7 @@ export default function ZileInchiseModal({
 
           <div className="mt-3 text-sm text-gray-600" aria-live="polite">
             {!de ? (
-              "Alege prima zi închisă."
+              medic ? "Alege prima zi în care lipsește." : "Alege prima zi închisă."
             ) : (
               <>
                 <strong className="font-semibold text-gray-900">{perioadaText({ de, pana: capat })}</strong>
@@ -246,16 +237,17 @@ export default function ZileInchiseModal({
           )}
 
           <label className="mt-3 block">
-            <span className="block text-xs font-medium text-gray-600">Titlu</span>
+            <span className="block text-xs font-medium text-gray-600">{medic ? "Motiv (nu apare pe site)" : "Titlu"}</span>
             <input
               value={titlu}
               onChange={(e) => schimbaTitlul(e.target.value)}
               maxLength={60}
-              placeholder="ex. Crăciun"
+              placeholder={medic ? "ex. Concediu" : "ex. Crăciun"}
               className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-accent"
             />
           </label>
 
+          {!medic && (
           <label className="mt-3 block">
             <span className="block text-xs font-medium text-gray-600">Mesaj pentru pacienți</span>
             <input
@@ -266,8 +258,9 @@ export default function ZileInchiseModal({
               className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-accent"
             />
           </label>
+          )}
 
-          {de && (
+          {de && !medic && (
             <div className="mt-3 rounded-lg border border-dashed border-gray-300 px-3 py-2">
               <div className="text-[11px] font-medium text-gray-400">Pe site</div>
               <div className="mt-0.5 text-[13px] text-gray-600">{inchisDe(titlu)}</div>
@@ -283,13 +276,59 @@ export default function ZileInchiseModal({
             onClick={salveaza}
             className="mt-4 w-full rounded-lg bg-accent px-3.5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#218838] disabled:opacity-40"
           >
-            {lucreaza ? "Se salvează…" : editata ? "Salvează" : pana && pana !== de ? "Închide zilele alese" : "Închide ziua aleasă"}
+            {lucreaza ? "Se salvează…" : editata ? "Salvează" : medic ? "Salvează absența" : pana && pana !== de ? "Închide zilele alese" : "Închide ziua aleasă"}
           </button>
-          {editata && (
-            <button type="button" onClick={goleste} className="mt-2 w-full rounded-lg px-3.5 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100">
-              Renunță
+          {selectata && (
+            <button
+              type="button"
+              disabled={lucreaza}
+              onClick={() => redeschide(selectata)}
+              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-40"
+            >
+              <Trash2 size={13} /> {selectata.medic ? "Șterge absența" : "Redeschide zilele"}
             </button>
           )}
+        </div>
+
+        {/* perioadele puse deja: apeși pe una și se încarcă în stânga */}
+        <div className="border-t border-gray-100 bg-gray-50 p-5 sm:rounded-br-xl sm:border-t-0 sm:border-l">
+          <button
+            type="button"
+            aria-pressed={!editata}
+            disabled={lucreaza}
+            onClick={() => {
+              setEroare(null);
+              goleste();
+            }}
+            className={`flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+              editata ? "border-gray-300 text-gray-600 hover:border-accent hover:text-[#1e7e34]" : "border-accent bg-accent/5 text-[#1e7e34]"
+            }`}
+          >
+            <Plus size={15} className="shrink-0" /> Perioadă nouă
+          </button>
+          <ul className="m-0 mt-2 list-none space-y-2 p-0 sm:max-h-[32rem] sm:overflow-y-auto">
+            {viitoare.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  aria-pressed={editata === p.id}
+                  disabled={lucreaza}
+                  onClick={() => modifica(p)}
+                  className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors ${
+                    editata === p.id ? "border-accent bg-accent/5" : "border-gray-200 bg-white hover:border-gray-400"
+                  }`}
+                >
+                  <CalendarOff size={16} className="shrink-0 text-gray-500" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-gray-900">{p.medic || p.titlu || "Închis"}</span>
+                    <span className="block text-xs text-gray-500">{perioadaText(p)}</span>
+                    {p.medic && <span className="block truncate text-xs text-gray-500">{p.titlu || "Lipsește"}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
         </div>
       </div>
     </div>

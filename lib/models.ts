@@ -97,6 +97,8 @@ const closedPeriodSchema = new Schema(
   {
     from: { type: String, required: true },
     to: { type: String, required: true, index: true },
+    // medicul care lipsește; gol = tot cabinetul e închis
+    doctor: { type: String, default: "" },
     // „Crăciun" → pe site „Cabinetul este închis de Crăciun."
     title: { type: String, default: "" },
     // urarea de sub el, pe site
@@ -110,13 +112,15 @@ export type MessageDoc = InferSchemaType<typeof messageSchema> & { _id: mongoose
 export type PageDoc = InferSchemaType<typeof pageSchema> & { _id: mongoose.Types.ObjectId };
 export type PostDoc = InferSchemaType<typeof postSchema> & { _id: mongoose.Types.ObjectId };
 
-// La hot reload modelele există deja; nu le redefinim.
+// La hot reload modelele există deja, cu schema veche: în dezvoltare le refacem, ca un câmp nou să meargă fără repornire.
+if (process.env.NODE_ENV === "development") mongoose.deleteModel(/.*/);
+
 export const Booking =
   (mongoose.models.Booking as Model<InferSchemaType<typeof bookingSchema>>) ??
   mongoose.model("Booking", bookingSchema);
 export const ClosedPeriod =
-  (mongoose.models.Closure as Model<InferSchemaType<typeof closedPeriodSchema>>) ??
-  mongoose.model("Closure", closedPeriodSchema, "closedperiods");
+  (mongoose.models.ClosedPeriod as Model<InferSchemaType<typeof closedPeriodSchema>>) ??
+  mongoose.model("ClosedPeriod", closedPeriodSchema);
 export const Message =
   (mongoose.models.Message as Model<InferSchemaType<typeof messageSchema>>) ??
   mongoose.model("Message", messageSchema);
