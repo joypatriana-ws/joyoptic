@@ -54,6 +54,9 @@ export function Appointment({ h1 = false }: { h1?: boolean }) {
     [inchise],
   );
 
+  // cât ziua de azi e într-o perioadă închisă, urarea se vede din prima, deasupra formularului (Marius, 24.12.2026)
+  const notaAzi = closedNote(todayIso());
+
   /** Intervalele de program ale zilei; azi, doar cele care n-au trecut (ora României). */
   const slotsFor = useCallback((date: string) => {
     if (perioadaZilei(inchise, date, doctor)) return [];
@@ -125,6 +128,12 @@ export function Appointment({ h1 = false }: { h1?: boolean }) {
       />
 
       <div className="container-bs" data-aos="fade-up" data-aos-delay="100">
+        {notaAzi && (
+          <div role="status" className="mb-8 border border-accent/30 bg-accent/5 px-5 py-4 text-center">
+            {notaAzi.mesaj && <p className="mb-1 font-heading text-[20px] leading-snug font-semibold text-heading">{notaAzi.mesaj}</p>}
+            <p className="mb-0 text-[16px] text-default">{notaAzi.text}</p>
+          </div>
+        )}
         <form
           id="appointment-form"
           noValidate

@@ -24,8 +24,11 @@ export function perioadaText({ de, pana }: { de: string; pana: string }): string
   return de === pana ? zi(de) : `${zi(de)} – ${zi(pana)}`;
 }
 
-/** Textul de pe site: „Cabinetul este închis de Crăciun." */
-export const inchisDe = (titlu: string) => `Cabinetul este închis${titlu.trim() ? ` de ${titlu.trim()}` : ""}.`;
+/** Textul de pe site: „Cabinetul este închis de Crăciun." („ǎ" cu căciulă ascuțită, scris de unele tastaturi, devine „ă") */
+export const inchisDe = (titlu: string) => {
+  const t = titlu.trim().replace(/ǎ/g, "ă").replace(/Ǎ/g, "Ă");
+  return `Cabinetul este închis${t ? ` de ${t}` : ""}.`;
+};
 
 /** Urarea propusă după titlu (se poate schimba); la alte titluri rămâne goală. */
 export function urarePropusa(titlu: string): string {
