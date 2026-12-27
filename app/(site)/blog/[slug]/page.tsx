@@ -23,22 +23,10 @@ const content = [
   "[&_blockquote]:after:absolute [&_blockquote]:after:top-0 [&_blockquote]:after:bottom-0 [&_blockquote]:after:left-0 [&_blockquote]:after:my-5 [&_blockquote]:after:w-[3px] [&_blockquote]:after:bg-accent [&_blockquote]:after:content-['']",
 ].join(" ");
 
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 /** Nodes/view_blog.ctp */
 export default async function BlogPost({ params }: Props) {
   const post = await getPost((await params).slug);
   if (!post) notFound();
-
-  // date('d M Y') din PHP, pe ora României
-  const created = post.createdAt ? new Date(post.createdAt) : null;
-  const parts = created
-    ? Object.fromEntries(
-        new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", day: "2-digit", month: "numeric", year: "numeric" })
-          .formatToParts(created)
-          .map((p) => [p.type, p.value]),
-      )
-    : null;
 
   // În view_blog.ctp wrapper-ul e `<div class="container>">` (ghilimea în plus), deci fără .container:
   // conținutul pornește de la marginea stângă. Păstrat ca pe site-ul vechi.
@@ -55,32 +43,11 @@ export default async function BlogPost({ params }: Props) {
                   <li className="flex items-center">
                     <i className="bi bi-person mr-2 text-[16px] leading-0 text-default/60" /> Joy Optic
                   </li>
-                  {created && parts && (
-                    <li className="flex items-center">
-                      <i className="bi bi-clock mr-2 text-[16px] leading-0 text-default/60" />{" "}
-                      <time dateTime={created.toISOString().slice(0, 10)}>
-                        {parts.day} {months[Number(parts.month) - 1]} {parts.year}
-                      </time>
-                    </li>
-                  )}
                 </ul>
               </div>
 
               <div className={content}>
                 <NodeBody html={post.bodyHtml} />
-              </div>
-
-              <div className="border-t border-default/10 pt-2.5">
-                <i className="bi bi-folder inline text-default/60" />
-                <ul className="inline list-none p-0 pr-5 text-[14px]">
-                  <li className="inline-block">
-                    <a href="#" className="text-default/60 transition hover:text-accent">
-                      Uncategorized
-                    </a>
-                  </li>
-                </ul>
-                <i className="bi bi-tags inline text-default/60" />
-                <ul className="inline list-none p-0 text-[14px]" />
               </div>
             </article>
           </section>

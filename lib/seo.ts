@@ -35,7 +35,7 @@ const SEO: Record<string, { title?: string; description: string }> = {
   },
   "/examen-oftalmologic-pentru-permis-auto": {
     title: "Examen oftalmologic pentru permis auto",
-    description: "Examen oftalmologic pentru permisul auto la Joy Optic, Câmpina: acuitate vizuală, percepția culorilor, câmp vizual și certificatul pentru dosar.",
+    description: "Examen oftalmologic pentru permisul auto la Joy Optic, Câmpina: acuitate vizuală, percepția culorilor, câmp vizual și rezultatul pe fișa tip. 200 de lei.",
   },
   "/consultatii-oftalmologice": {
     title: "Consultații oftalmologice în Câmpina",
