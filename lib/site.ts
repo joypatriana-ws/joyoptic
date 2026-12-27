@@ -105,10 +105,10 @@ export const contactSubjects = [
 ];
 
 export const gallery = [
-  { src: "/img/gallery/gallery-2.jpg", alt: "Aparatură pentru examen oftalmologic în cabinetul Joy Optic" },
-  { src: "/img/gallery/gallery-4.jpg", alt: "Două colege din echipa Joy Optic, la birou" },
-  { src: "/img/gallery/gallery-5.jpg", alt: "Rame de ochelari expuse în magazinul Joy Optic din Câmpina" },
-  { src: "/img/gallery/gallery-6.jpg", alt: "Rame de ochelari de vedere Pulsar" },
+  { src: "/img/gallery/gallery-2.webp", alt: "Aparatură pentru examen oftalmologic în cabinetul Joy Optic" },
+  { src: "/img/gallery/gallery-4.webp", alt: "Două colege din echipa Joy Optic, la birou" },
+  { src: "/img/gallery/gallery-5.webp", alt: "Rame de ochelari expuse în magazinul Joy Optic din Câmpina" },
+  { src: "/img/gallery/gallery-6.webp", alt: "Rame de ochelari de vedere Pulsar" },
 ];
 
 /** Telefon românesc, ca în validarea formularelor vechi. */
